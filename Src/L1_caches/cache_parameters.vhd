@@ -1,0 +1,20 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+
+package CACHE_PARAMETERS is
+
+    constant L1_CACHE_SIZE:              INTEGER := 128; 
+    constant L1_BLOCK_SIZE:              INTEGER := 512;
+    
+    constant L1_BLOCK_OFFSET_BITS:       INTEGER := 6;
+    constant L1_BLOCK_ID_BITS:           INTEGER := 7; 
+    
+    constant MEMORY_ADDRESS_OFFSET_LSB:  INTEGER := 0;
+    constant MEMORY_ADDRESS_OFFSET_MSB:  INTEGER := MEMORY_ADDRESS_OFFSET_LSB + L1_BLOCK_OFFSET_BITS-1; 
+    constant MEMORY_ADDRESS_L1_ID_LSB:   INTEGER := MEMORY_ADDRESS_OFFSET_MSB+1;
+    constant MEMORY_ADDRESS_L1_ID_MSB:   INTEGER := MEMORY_ADDRESS_L1_ID_LSB+ L1_BLOCK_ID_BITS-1;
+    
+    constant MEMORY_ADDRESS_SPACE:       INTEGER := MEMORY_ADDRESS_L1_ID_MSB+1; 
+    
+end package; 

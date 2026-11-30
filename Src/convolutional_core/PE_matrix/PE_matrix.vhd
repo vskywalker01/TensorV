@@ -13,8 +13,8 @@ entity PE_matrix is
         matrix_control_bus:              in MATRIX_CONTROL_INTERFACE;
         matrix_status_bus:               out MATRIX_STATUS_INTERFACE;
         
-        matrix_buffers_control_bus:       in MATRIX_BUFFERS_CONTROL_INTERFACE; 
-        matrix_buffers_status_bus:        out MATRIX_BUFFERS_STATUS_INTERFACE;
+        matrix_buffers_control_bus:      in MATRIX_BUFFERS_CONTROL_INTERFACE; 
+        matrix_buffers_status_bus:       out MATRIX_BUFFERS_STATUS_INTERFACE;
         
         weights_data_in:                 in MATRIX_WEIGHTS_DATA_INTERFACE; 
         activations_data_in:             in MATRIX_ACTIVATIONS_DATA_INTERFACE; 
@@ -50,8 +50,8 @@ architecture Behavioral of PE_matrix is
     type MATRIX_INTERCONNECT_ACTIVATION_PORTS               is array (ACTIVATION_LINES-1 downto 0) of STD_LOGIC_VECTOR(DATA_SIZE-1 downto 0);
     type MATRIX_INTERCONNECT_ACTIVATION_PORTS_VALID         is array (ACTIVATION_LINES-1 downto 0) of STD_LOGIC;
     type MATRIX_INTERCONNECT_CONTROL_PORTS                  is array (ACCUMULATION_LINES-1 downto 0) of PE_CONTROL_INTERFACE; 
-    type MATRIX_INTERCONNECT_ACCUMULATOR_PORTS             is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC_VECTOR(ACCUMULATOR_SIZE-1 downto 0); 
-    type MATRIX_INTERCONNECT_ACCUMULATOR_PORTS_VALID       is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC;
+    type MATRIX_INTERCONNECT_ACCUMULATOR_PORTS              is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC_VECTOR(ACCUMULATOR_SIZE-1 downto 0); 
+    type MATRIX_INTERCONNECT_ACCUMULATOR_PORTS_VALID        is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC;
     type MATRIX_INTERCONNECT_BIAS_PORTS                     is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC_VECTOR(DATA_SIZE-1 downto 0);
     type MATRIX_INTERCONNECT_BIAS_PORTS_VALID               is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC; 
     type MATRIX_INTERCONNECT_OUTPUT_PORTS                   is array (ACCUMULATION_LINES-1 downto 0) of STD_LOGIC_VECTOR(DATA_SIZE-1 downto 0); 
