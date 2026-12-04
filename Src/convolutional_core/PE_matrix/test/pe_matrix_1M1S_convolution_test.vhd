@@ -59,7 +59,7 @@ component PE_matrix is
     end component;
     
     -- The procedure send matrix_command sends a command to the convolutional matrix using its specific format 
-        procedure send_matrix_command(
+    procedure send_matrix_command(
         constant activation_y_size:      in INTEGER := 0;
         constant activation_x_size:      in INTEGER := 0;
         constant weight_y_size:          in INTEGER := 0;
