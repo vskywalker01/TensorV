@@ -118,17 +118,17 @@ package pe_matrix_test_library is
         ( 0,  0,  0, 30, 16,  0,  0, 16)
     );
 
-    constant CONV_L1L1_STRIDE1_RESULT_SIZE_X:   INTEGER := 4; 
-    constant CONV_L1L1_STRIDE1_RESULT_SIZE_Y:   INTEGER := 4;    
-    constant CONV_L1L1_STRIDE1:                 INTEGER := 4;
-    constant CONV_L1L1_STRIDE1_REQUANTIZATION:  INTEGER := 8;
-    constant CONV_L1L1_STRIDE1_BIAS: SAMPLE_MATRIX(0 to CONV_L1L1_STRIDE1_RESULT_SIZE_X-1, 0 to CONV_L1L1_STRIDE1_RESULT_SIZE_Y-1) := (
+    constant CONV_L1L1_STRIDE2_RESULT_SIZE_X:   INTEGER := 4; 
+    constant CONV_L1L1_STRIDE2_RESULT_SIZE_Y:   INTEGER := 4;    
+    constant CONV_L1L1_STRIDE2:                 INTEGER := 2;
+    constant CONV_L1L1_STRIDE2_REQUANTIZATION:  INTEGER := 8;
+    constant CONV_L1L1_STRIDE2_BIAS: SAMPLE_MATRIX(0 to CONV_L1L1_STRIDE2_RESULT_SIZE_X-1, 0 to CONV_L1L1_STRIDE2_RESULT_SIZE_Y-1) := (
        (-32, 16, -48, 57),
        ( 21, -19, 76, -35),
        (-13, 88, -42, 6),
        (45, -27, 33, -8)
     );
-    constant CONV_L1L1_STRIDE1_RESULT: SAMPLE_MATRIX(0 to CONV_L1L1_STRIDE1_RESULT_SIZE_X-1, 0 to CONV_L1L1_STRIDE1_RESULT_SIZE_Y-1) := (
+    constant CONV_L1L1_STRIDE2_RESULT: SAMPLE_MATRIX(0 to CONV_L1L1_STRIDE2_RESULT_SIZE_X-1, 0 to CONV_L1L1_STRIDE2_RESULT_SIZE_Y-1) := (
         ( 88,   69,   4,  0),
         ( 86,   71,  11,   0),
         ( 85,  74,   12,   0),
