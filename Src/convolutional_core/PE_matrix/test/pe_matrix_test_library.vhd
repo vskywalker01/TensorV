@@ -583,6 +583,9 @@ package body PE_MATRIX_TEST_LIBRARY is
                 end if;            
             end loop; 
         end loop;
+        send_buffers_command(
+              matrix_buffers_control_bus => matrix_buffers_control_bus
+        );
         if (error_counter = 0) then 
             report "All results are correct :)";
         else 

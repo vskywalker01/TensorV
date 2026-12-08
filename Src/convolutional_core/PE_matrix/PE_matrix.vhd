@@ -505,6 +505,8 @@ begin
                                 bias_buffers_size_send(BUFFER_SIZE_BITS-1 downto CONV_SHIFTS_BITS) <= (others => '0');
                             end if;
                             bias_buffers_size_send(CONV_SHIFTS_BITS-1 downto 0) <= matrix_control_bus(MATRIX_CONTROL_CONV_SHIFTS_X_MSB downto MATRIX_CONTROL_CONV_SHIFTS_X_LSB);
+                        else 
+                            output_processor_bias_enable_lines <= (others => '0');
                         end if; 
                         -- only the required buffers receives a send command 
                         output_buffers_send_lines <= column_enable_lines;    

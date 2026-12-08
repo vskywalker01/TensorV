@@ -212,13 +212,29 @@ begin
                
  
         --wait_until_matrix_ready(clk => clk, matrix_status_bus => matrix_status_bus);
-        wait_until_input_buffers_ready(clk => clk, matrix_buffers_status_bus => matrix_buffers_status_bus);
+        --wait_until_input_buffers_ready(clk => clk, matrix_buffers_status_bus => matrix_buffers_status_bus);
         
         -- when the bias buffers and the PEs are ready, the process sends an UNLOAD command to the matrix
         
         memory_controller_status <= IDLE;
         matrix_controller_status <= LOADING_UNLOADING;
     
+      
+        
+        send_matrix_load_command( 
+            activation_x_size => MEDIUM_ACTIVATION1_SIZE_X,
+            activation_y_size => MEDIUM_ACTIVATION1_SIZE_Y,
+            weight_x_size => SMALL_KERNEL2_SIZE_X,
+            weight_y_size => SMALL_KERNEL2_SIZE_Y,
+            clear_activations => '1',
+            clear_weights => '1',
+            
+            clk => clk, 
+            matrix_control_bus => matrix_control_bus
+        );
+        
+        wait until rising_edge(clk);
+        
         send_matrix_unload_command( 
             activation_x_size => SMALL_ACTIVATION1_SIZE_X,
             activation_y_size => SMALL_ACTIVATION1_SIZE_Y,
@@ -232,20 +248,7 @@ begin
             
             clk => clk, 
             matrix_control_bus => matrix_control_bus
-        );        
-        
-        send_matrix_load_command( 
-            activation_x_size => MEDIUM_ACTIVATION1_SIZE_X,
-            activation_y_size => MEDIUM_ACTIVATION1_SIZE_Y,
-            weight_x_size => SMALL_KERNEL2_SIZE_X,
-            weight_y_size => SMALL_KERNEL2_SIZE_Y,
-            clear_activations => '1',
-            clear_weights => '1',
-            
-            clk => clk, 
-            matrix_control_bus => matrix_control_bus
-        );
-             
+        );  
         
         -- when the PEs are ready, the process sends a buffer unload command to the buffer process 
         wait_until_input_buffers_ready(clk => clk, matrix_buffers_status_bus => matrix_buffers_status_bus);
@@ -293,15 +296,14 @@ begin
             conv_shifts_x => CONV_M1S2_STRIDE1_RESULT_SIZE_X,
             conv_shifts_y => CONV_M1S2_STRIDE1_RESULT_SIZE_Y,
             conv_stride => CONV_M1S2_STRIDE1,
-            load_bias => '1',
-            requantization_shift => CONV_S1S1_STRIDE1_REQUANTIZATION,
+            load_bias => '0',
+            requantization_shift => CONV_M1S2_STRIDE1_REQUANTIZATION,
             
             clk => clk, 
             matrix_control_bus => matrix_control_bus
         );        
         
         -- when the PEs are ready, the process sends a buffer unload command to the buffer process 
-
         wait_until_matrix_ready(clk => clk, matrix_status_bus => matrix_status_bus);
         
         memory_controller_status <= OUTPUT_UNLOADING;
