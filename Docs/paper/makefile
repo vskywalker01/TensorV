@@ -1,0 +1,10 @@
+MAIN = paper
+
+compile: $(MAIN)
+	echo "starting compilation"
+	latexmk -pdf -interaction=nonstopmode -synctex=1 -file-line-error $(MAIN).tex
+	echo "Compilation completed"
+
+clean:
+	latexmk -c $(MAIN).tex
+
