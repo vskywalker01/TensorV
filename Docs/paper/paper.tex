@@ -24,9 +24,9 @@
 \maketitle
 
 \begin{abstract}
-    \textit{Convolutional Neural Networks} are deep learning models where the input is processed using multiple\textit{Convolutional layers}, in order to perform classification tasks on extracted features. However, because they require an high amount of \textit{MAC} operations, they often need specialized architectures like \textit{GPUs}, \textit{Vector units} or \textit{DNN accelerators}.
+    \textit{Convolutional Neural Networks} are deep learning models where the input is processed using multiple \textit{Convolutional layers}, which extract features used later for the classifications. Because they require an high amount of \textit{MAC} operations, the computation of these layers could be accelerated using specialized architectures like \textit{GPUs}, \textit{Vector units} or \textit{DNN accelerators}.
    \\
-    This project proposes an hardware architecture based on a \textit{Row stationary} strategy for increasing the throughput efficiency and reduces the power consumption by leveraging on an \textit{SIMD} architecture and data reusage.  
+    This project proposes an hardware architecture based on a \textit{Row stationary} strategy, commonly used to enhance throughput and reduces power consumption by leveraging on an \textit{SIMD} architecture and data reusage.  
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -34,28 +34,81 @@ Row stationary, CNN accelerator, Deep Neural Network, Hardware architecture, FPG
 \end{IEEEkeywords}
 
 \section{Introduction}
-This document is a model and instructions for \LaTeX.
-Please observe the conference page limits. For more information about how to become an IEEE Conference author or how to write your paper, please visit   IEEE Conference Author Center website: https://conferences.ieeeauthorcenter.ieee.org/.
+\textit{Convolutional Neural Networks} have demonstrated remarkable performance in image classification, object detection, semantic segmentation, and other vision-based applications thanks to their ability to extract meaningful features from input data through multiple \textit{convolutional layers}.
+\\
+However, Convolutional operations inherently require a substantial number of Multiply-Accumulate (MAC) operations that are hard to exploit expecially on edge devices, expecially because the complexity scales linearly with the number of output channels and kernel sizes and creates bottlenecks in both latency and energy consumption.
+\\
+Common solution like Graphics Processing Units (GPUs) or Vector processors are already enable to enhance performance by exploiting data-level parallelism and optimized memory hierarchies but, despite these advances, traditional architectures still face limitations in power efficiency or latency. 
+\\
+\textit{Field-Programmable Gate Arrays} have emerged as a highly flexible and cost-effective platform for accelerating \textit{CNNs}. Unlike GPUs, which are optimized for general-purpose parallel computation, FPGAs offer fine-grained reconfigurability, making them ideal for implementing specialized hardware architectures that follows specific datapaths.
 
-\subsection{Maintaining the Integrity of the Specifications}
+\section{Base concepts}
+\subsection {Convolution}
+The \textit{Convolution} is a mathematical operation where one matrix (\textit{kernel}), slides over another matrix (\textit{activation}) to compute element-wise products at each position and sum them together. This operation is used in signal processing for extracting significant features from an input signal an can implemented in \textit{Deep Neural Networks} in order to increase the performances of the classification tasks. 
 
-The IEEEtran class file is used to format your paper and style the text. All margins, 
-column widths, line spaces, and text fonts are prescribed; please do not 
-alter them. You may note peculiarities. For example, the head margin
-measures proportionately more than is customary. This measurement 
-and others are deliberate, using specifications that anticipate your paper 
-as one part of the entire proceedings, and not as an independent document. 
-Please do not revise any of the current designations.
+\subsection{Matrix-based accelerators} 
+Unlike sequential processors, \textit{Deep Neural Network accelerators} leverage 2D parallel arrays of Processing Elements (PEs). Each PE performs a dedicated \textit{Multiply-Accumulate} operation on shared input data following a specific dataflow strategy (for example \textit{Weight Stationary} or \textit{Row Stationary}).
 
-\section{Prepare Your Paper Before Styling}
-Before you begin to format your paper, first write and save the content as a 
-separate text file. Complete all content and organizational editing before 
-formatting. Please note sections \ref{AA} to \ref{FAT} below for more information on 
-proofreading, spelling and grammar.
+For example, in a \textit{Systolic Array} the \textit{PEs} exchange inputs via local propagation to neighboring PEs rather than using a centralized broadcast bus. This pipelined approach enables continuous data reuse and minimizes memory bandwidth overhead, allowing each PE to compute multiple partial products within the same computation cycle.
 
-Keep your text and graphic files separate until after the text has been 
-formatted and styled. Do not number text heads---{\LaTeX} will do that 
-for you.
+\begin{figure}[htbp]
+    \centerline{\includegraphics[width=0.4\textwidth]{imgs/systolic_array.png}}
+    \caption{Example of \textit{4x4 systolic array} used for accelerating \textit{GEMMs}. For every clock cycle, each \textit{PE} computes a \textit{MAC} and forwards the inputs to to its neighborhood}
+\label{fig}
+\end{figure}
+
+
+
+\subsection{Row stationary dataflow}
+In the \textiit{row stationary} dataflow, each \textit{PE} shares \textit{kernel} rows horizontally and \textit{activation} rows diagonally before entering in a computational phase. In this way, using internal \textit{scratchpad memories}, the \textit{PEs} are able to execure complex operations internally (like convolutions) independently from the neighborhood and share the results at the end.  
+\\
+When this dataflow is used for accelerating 2D convolutions, the results contained in each column automatically corresponds to a single spatial kernel shift.  
+
+\begin{figure}[htbp]
+    \centerline{\includegraphics[width=0.5\textwidth]{imgs/row_stationary.png}}
+    \caption{\textit{Row stationary} dataflow on Eyerissv1 architecture. The \textit{weigth rows} are shared horizontally across the matrix, the \textit{activations} diagonally and the \textit{partial outputs}}
+\label{fig}
+\end{figure}
+
+
+\section{Low-level hardware design} 
+The \textit{CNN accelerator} uses custom designed parametric hardware library for processing different functions, in order to increase the operational frequency, have a better balance of the pipeline and reduce the energy/power consumptions:
+\begin{itemize}
+    \item \textbf{Baugh-Wooley integer multiplier} \\
+        An hardware multiplier is able to compute the signed integer multiplication by processing the sum between a certain amount of partial results (for example \textit{Booth} or \textit{Baugh-Wooley} algorithms) using \textit{Shift and add} approach or multiple \textit{Carry save} adders.
+        \\
+        To avoid complexity and reduce energy consumption, the signed multiplier used for this work is based on an adaptation of the \textit{Baugh-Wooley} partial generation and a certain number of \textit{Carry-save} adders chained together to reduce the partials number from 2N to only two \textit{partial results}, ready to be summed using a fast final adder. 
+
+    \item \textbf{Brent-Kung adder} \\
+        The \textit{Brent-Kung} adder represents a good compromise between the propagation speed of the \textit{Kogge-Stone} adder and the energy consumption of a \textit{ripple-carry} adder. It is based on a \textit{pre-processing stage} that computes more \textit{Generate} and \textit{Propagate} signals, a \textit{prefix carry tree} composed by \textit{black cells} and \textit{white/gray cells} and a \textit{post-processing stage} that computes the final sum from the generated carrys.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centerline{\includegraphics[width=0.5\textwidth]{imgs/Baugh-Wooley.png}}
+    \caption{\textit{Baugh-Wooley} partial generation with sign correction for \textit{INT8} multipliers}
+\label{fig}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centerline{\includegraphics[width=0.4\textwidth]{imgs/Brent-Kung.png}}
+    \caption{An example of 16-bit \textit{Brent-Kung} adder}
+\label{fig}
+\end{figure}
+These two elements are utilized across the hardware architecture, in particular the \textit{MAC} contained in the \textit{Processing elements} and the \textit{Output processors}.
+
+\section{Processing element design}
+A \textit{Processing Element} is an highly specialized component able to process \textit{1D convolutions} using internal \textit{Sratchpad registers}, one \textit{MAC unit} and an \textit{Accumulator} organized in a three stage pipeline:
+\begin{enumerate}
+    \item the \textbf{Scratchpad stage} contains three dedicated \textif{FIFO queues} used for maintaining the inputs (\textit{activations} and \textit{weights}) and \textit{partial results} generated from the third stage. A \textit{control unit} controls more multiplexers in the next stages in order to perform different types of operations, depending on the command that the \textit{PE} receives. 
+    \item The \textbf{Multiplier stage} contains a multiplier to compute the partial multiplication between a \textit{weight} and an \textit{activation}. The two partial results. 
+    \item the \textbf{Accumulator stage} contains a \textit{three way adder} which performs the sum between the two partials from \text{stage 2} and an \textit{Accumulator}, used to store temporarly the partial results of the convolution. 
+\end{enumerate}
+
+\subsection{Scratchpad registers}
+\subsection{MAC unit}
+
+
+
 
 \subsection{Abbreviations and Acronyms}\label{AA}
 Define abbreviations and acronyms the first time they are used in the text, 
