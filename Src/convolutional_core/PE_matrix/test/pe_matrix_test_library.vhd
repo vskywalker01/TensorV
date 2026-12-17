@@ -603,15 +603,18 @@ package body PE_MATRIX_TEST_LIBRARY is
         variable matrix_ready: STD_LOGIC;
          
     begin 
-        matrix_ready := '1';
-        while (matrix_ready = '1') loop 
-            matrix_ready := '1';
-            for i in 0 to ACCUMULATION_LINES-1 loop 
-                matrix_ready := matrix_ready and matrix_status_bus(MATRIX_STATUS_LINES_READY_LSB+i);
-            end loop;
-            wait until rising_edge(clk);
+--        matrix_ready := '1';
+--        while (matrix_ready = '1') loop 
+--            matrix_ready := '1';
+--            for i in 0 to ACCUMULATION_LINES-1 loop 
+--                matrix_ready := matrix_ready and matrix_status_bus(MATRIX_STATUS_LINES_READY_LSB+i);
+--            end loop;
+--            wait until rising_edge(clk);
+--        end loop;
+        for i in 0 to 5 loop 
+            wait until rising_edge(clk); 
         end loop;
-    
+
         matrix_ready := '0';
         while (matrix_ready = '0') loop 
             matrix_ready := '1';
@@ -643,7 +646,7 @@ package body PE_MATRIX_TEST_LIBRARY is
             end loop;
             wait until rising_edge(clk);
         end loop;
-    
+
         activations_ready := '0';
         weights_ready := '0';
         while (activations_ready = '0' and weights_ready = '0') loop 

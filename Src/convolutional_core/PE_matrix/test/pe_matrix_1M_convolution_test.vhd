@@ -160,7 +160,7 @@ begin
             matrix_control_bus => matrix_control_bus
         );
                        
-        
+        wait until rising_edge(clk);
         -- when the ready signal is received from the input buffers, the process sends a bias load command to the buffer process and sends a 
         -- COMPUTE command to the matrix 
         wait_until_input_buffers_ready(clk => clk, matrix_buffers_status_bus => matrix_buffers_status_bus);

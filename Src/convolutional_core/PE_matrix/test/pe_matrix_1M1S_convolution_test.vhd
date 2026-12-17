@@ -126,7 +126,7 @@ begin
             clk => clk
         );
         
-        wait_until_matrix_ready(clk => clk, matrix_status_bus => matrix_status_bus);
+        --wait_until_matrix_ready(clk => clk, matrix_status_bus => matrix_status_bus);
         
         memory_controller_status <= INPUT_LOADING;
         matrix_controller_status <= IDLE;

@@ -97,7 +97,11 @@ architecture Behavioral of PE_matrix is
     
     -- column_enable_lines spefies which columns of the Pe matrix should be enabled (which PE accumulation line should be enabled for processing the data)
     signal column_enable_lines:                 STD_LOGIC_VECTOR(DEPTH-1 downto 0);
-
+    
+    attribute dont_touch : string;
+    attribute dont_touch of activation_enable_lines: signal is "true";
+    attribute dont_touch of weight_enable_lines: signal is "true";
+    attribute dont_touch of column_enable_lines: signal is "true";
     
     -- status line interconnect (status output for each PE in the matrix) 
     type MATRIX_STATUS_BITS     is array (DEPTH-1 downto 0) of STD_LOGIC_VECTOR(ACCUMULATION_LINES-1 downto 0);

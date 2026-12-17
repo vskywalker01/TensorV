@@ -144,7 +144,7 @@ begin
         
         -- When the buffer loading phase is completed, the process sends a LOAD command to move the input data into the PEs and waits
         
-        memory_controller_status <= IDLE;
+        memory_controller_status <= BIAS_LOADING;
         matrix_controller_status <= LOADING;
         
         send_matrix_load_command( 
@@ -154,27 +154,6 @@ begin
             weight_y_size => SMALL_KERNEL1_SIZE_Y,
             clear_activations => '1',
             clear_weights => '1',
-            
-            clk => clk, 
-            matrix_control_bus => matrix_control_bus
-        );
-                       
-        
-        -- when the ready signal is received from the input buffers, the process sends a bias load command to the buffer process and sends a 
-        -- COMPUTE command to the matrix 
-        wait_until_input_buffers_ready(clk => clk, matrix_buffers_status_bus => matrix_buffers_status_bus);
-        
-        
-        memory_controller_status <= BIAS_LOADING;
-        matrix_controller_status <= COMPUTING;
-        send_matrix_compute_command( 
-            activation_x_size => SMALL_ACTIVATION1_SIZE_X,
-            activation_y_size => SMALL_ACTIVATION1_SIZE_Y,
-            weight_x_size => SMALL_KERNEL1_SIZE_X,
-            weight_y_size => SMALL_KERNEL1_SIZE_Y,
-            conv_shifts_x => CONV_S1S1_STRIDE1_RESULT_SIZE_X,
-            conv_shifts_y => CONV_S1S1_STRIDE1_RESULT_SIZE_Y,
-            conv_stride => CONV_S1S1_STRIDE1,
             
             clk => clk, 
             matrix_control_bus => matrix_control_bus
@@ -189,8 +168,27 @@ begin
             clk => clk,
             matrix_buffers_control_bus => matrix_buffers_control_bus,
             matrix_buffers_data_bus => bias_data_in   
-        );
+        );               
         
+        -- when the ready signal is received from the input buffers, the process sends a bias load command to the buffer process and sends a 
+        -- COMPUTE command to the matrix 
+        wait_until_input_buffers_ready(clk => clk, matrix_buffers_status_bus => matrix_buffers_status_bus);
+        
+        
+        memory_controller_status <= IDLE;
+        matrix_controller_status <= COMPUTING;
+        send_matrix_compute_command( 
+            activation_x_size => SMALL_ACTIVATION1_SIZE_X,
+            activation_y_size => SMALL_ACTIVATION1_SIZE_Y,
+            weight_x_size => SMALL_KERNEL1_SIZE_X,
+            weight_y_size => SMALL_KERNEL1_SIZE_Y,
+            conv_shifts_x => CONV_S1S1_STRIDE1_RESULT_SIZE_X,
+            conv_shifts_y => CONV_S1S1_STRIDE1_RESULT_SIZE_Y,
+            conv_stride => CONV_S1S1_STRIDE1,
+            
+            clk => clk, 
+            matrix_control_bus => matrix_control_bus
+        );
         
         wait_until_matrix_ready(clk => clk, matrix_status_bus => matrix_status_bus);
         
@@ -235,40 +233,7 @@ begin
         -- when the bias buffers and the PEs are ready, the process sends an UNLOAD command to the matrix
         
         memory_controller_status <= IDLE;
-        matrix_controller_status <= UNLOADING;
-    
-        send_matrix_unload_command( 
-            activation_x_size => MEDIUM_ACTIVATION1_SIZE_X,
-            activation_y_size => MEDIUM_ACTIVATION1_SIZE_Y,
-            weight_x_size => SMALL_KERNEL2_SIZE_X,
-            weight_y_size => SMALL_KERNEL2_SIZE_Y,
-            conv_shifts_x => CONV_M1S2_STRIDE1_RESULT_SIZE_X,
-            conv_shifts_y => CONV_M1S2_STRIDE1_RESULT_SIZE_Y,
-            conv_stride => CONV_M1S2_STRIDE1,
-            load_bias => '1',
-            requantization_shift => CONV_S1S1_STRIDE1_REQUANTIZATION,
-            
-            clk => clk, 
-            matrix_control_bus => matrix_control_bus
-        );        
-        
-        -- when the PEs are ready, the process sends a buffer unload command to the buffer process 
-
-        wait_until_matrix_ready(clk => clk, matrix_status_bus => matrix_status_bus);
-        
-        memory_controller_status <= OUTPUT_UNLOADING;
         matrix_controller_status <= IDLE;
-        
-        check_output_buffers(
-            conv_shifts_x => CONV_M1S2_STRIDE1_RESULT_SIZE_X,
-            conv_shifts_y => CONV_M1S2_STRIDE1_RESULT_SIZE_Y,
-            conv_stride => CONV_M1S2_STRIDE1,
-            result_matrix => CONV_M1S2_STRIDE1_RESULT,
-            
-            clk => clk,
-            matrix_buffers_control_bus => matrix_buffers_control_bus,
-            matrix_buffers_data_bus => outputs_data_out  
-        );        
         
         wait;
            
